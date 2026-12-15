@@ -41,6 +41,11 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: 'Server non configurato, manca: ' + varMancanti.join(', ') }, 500);
   }
 
+  // Chiusura opzionale lato server: impostando la variabile ISCRIZIONI_CHIUSE = 1 su Cloudflare
+  if (env.ISCRIZIONI_CHIUSE === '1' || env.ISCRIZIONI_CHIUSE === 'true') {
+    return json({ ok: false, error: 'Le iscrizioni sono chiuse' }, 403);
+  }
+
   let body;
   try {
     body = await request.json();
