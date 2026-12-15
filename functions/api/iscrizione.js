@@ -36,8 +36,9 @@ function nuovoId() {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.APPS_SCRIPT_URL || !env.SHARED_SECRET) {
-    return json({ ok: false, error: 'Server non configurato' }, 500);
+  const varMancanti = ['APPS_SCRIPT_URL', 'SHARED_SECRET'].filter((k) => !env[k]);
+  if (varMancanti.length) {
+    return json({ ok: false, error: 'Server non configurato, manca: ' + varMancanti.join(', ') }, 500);
   }
 
   let body;
