@@ -6,6 +6,10 @@
 <title>Iscrizione bivacco ACR</title>
 <meta name="description" content="Modulo di iscrizione al bivacco ACR">
 <meta name="theme-color" content="#1d4e89">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root {
     --blue: #1d4e89;
@@ -36,7 +40,24 @@
     text-align: center;
     border-bottom: 6px solid var(--sun);
   }
-  .hero img.logo { max-height: 90px; max-width: 80%; margin: 0 auto 14px; display: block; }
+  .hero img.logo { width: 112px; height: 112px; margin: 0 auto 14px; display: block; border-radius: 50%; background: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); }
+  .price { background: #fff8dc; border: 1px solid #f1d38a; border-radius: 12px; padding: 14px 16px; margin: 0 0 18px; text-align: left; color: #5b4300; }
+  .price h3 { margin: 0 0 8px; font-size: 1rem; color: #5b4300; }
+  .price ul { list-style: none; margin: 0; padding: 0; }
+  .price li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dashed #ecd9a0; }
+  .price li:last-child { border-bottom: 0; }
+  .price li strong { white-space: nowrap; }
+  .price p { margin: 8px 0 0; font-size: .92rem; }
+  .success .price { margin: 22px auto 0; max-width: 420px; }
+  .legal { background: #f6f8fb; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: .9rem; color: var(--text); margin: 0 0 12px; }
+  .review dl { margin: 0; }
+  .review .r { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .review .r:last-child { border-bottom: 0; }
+  .review dt { font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .review dd { margin: 0; font-size: 1rem; word-break: break-word; white-space: pre-wrap; }
+  .review h3 { margin: 18px 0 2px; font-size: 1rem; color: var(--blue); }
+  .review-actions { display: grid; gap: 12px; max-width: 380px; margin: 8px auto 0; }
+  @media (min-width: 560px) { .review .r { grid-template-columns: 200px 1fr; gap: 12px; } }
   .hero .org { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; opacity: .85; margin: 0 0 8px; }
   .hero h1 { margin: 0 0 10px; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.15; }
   .hero p.desc { margin: 0 auto; max-width: 560px; opacity: .95; }
@@ -257,20 +278,37 @@
 
         <div class="field" style="margin-top:18px">
           <span class="label req" id="lbl-consenso">Autorizzazioni necessarie</span>
+          <p class="legal" id="consensoTesto"></p>
           <label class="consent">
             <input type="checkbox" id="consenso" name="consenso">
-            <span id="consensoTesto"></span>
+            <span>Ho letto e accetto quanto sopra</span>
           </label>
           <p class="error" id="err-consenso" role="alert"></p>
         </div>
       </fieldset>
 
+      <div class="price" id="price-form" hidden></div>
+
       <div id="submit-error" class="banner fail" role="alert" hidden></div>
 
       <div class="submit-row">
-        <button type="submit" class="btn primary" id="btn-submit">Invia iscrizione</button>
+        <button type="submit" class="btn primary" id="btn-submit">Controlla l'iscrizione</button>
       </div>
     </form>
+  </section>
+
+  <!-- CONTROLLO PRIMA DELL'INVIO -->
+  <section id="view-review" hidden tabindex="-1">
+    <div class="card review">
+      <h2>Controlla i dati prima di inviare</h2>
+      <p class="hint">Verifica che sia tutto corretto. Se serve, torna indietro e modifica: i dati che hai inserito restano.</p>
+      <div id="review-body"></div>
+    </div>
+    <div id="review-error" class="banner fail" role="alert" hidden></div>
+    <div class="review-actions">
+      <button type="button" class="btn primary" id="btn-confirm">Conferma e invia</button>
+      <button type="button" class="btn secondary" id="btn-edit">Modifica i dati</button>
+    </div>
   </section>
 
   <!-- LIMITE RAGGIUNTO -->
@@ -297,14 +335,15 @@
         <button type="button" class="btn secondary" id="btn-another"></button>
       </div>
       <p class="small-note" id="success-note"></p>
+      <div class="price" id="price-success" hidden></div>
     </div>
   </section>
 </main>
 
 <footer id="footer"></footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="vendor/confetti.browser.js" defer></script>
+<script src="vendor/jspdf.umd.min.js" defer></script>
 <script>
 (function () {
   'use strict';
@@ -314,9 +353,11 @@
     organizzazione: 'Azione Cattolica Genova Certosa · ACR',
     titolo: 'Iscrizione bivacco',
     descrizione: 'Il bivacco si svolgerà a Monteleco, alla "Repubblica dei Ragazzi", il 14-15 novembre 2026',
-    logoUrl: '',                 // es. '/logo.png' (metti il file nella cartella public)
+    logoUrl: 'logo.png',         // file nella cartella public
+    prezzi: [['Singolo', '€25'], ['Due fratelli', '€45'], ['Tre fratelli', '€65']],
+    notaPagamento: 'Da pagare agli educatori in contanti',
     maxIscrizioni: 3,            // numero massimo di iscrizioni per dispositivo
-    testoConsenso: 'Dichiaro di essere genitore/tutore del bambino, ne autorizzo la partecipazione al bivacco e acconsento al trattamento dei dati personali per le sole finalità organizzative dell\'attività.',
+    testoConsenso: 'Inviando questo modulo si autorizza il conferimento dei dati personali, visibili agli educatori e finalizzati per il periodo del bivacco. Dopo tale data saranno resi illeggibili. Inoltre dichiaro che quanto inserito nel presente modulo corrisponde al vero e sollevo l\'Associazione dalle responsabilità derivanti da problematiche di salute conosciute, ma non dichiarate nel presente modulo o nella scheda sanitaria.',
     contatti: ''                 // es. 'Per info: educatori@esempio.it'
   };
   /* ================================================================= */
@@ -349,12 +390,31 @@
   $('consensoTesto').textContent = CONFIG.testoConsenso;
   document.title = CONFIG.titolo + ' - ' + CONFIG.organizzazione;
   if (CONFIG.contatti) { $('footer').textContent = CONFIG.contatti; }
-  if (CONFIG.logoUrl) { var lg = $('logo'); lg.src = CONFIG.logoUrl; lg.hidden = false; }
+  if (CONFIG.logoUrl) { var lg = $('logo'); lg.src = CONFIG.logoUrl; lg.alt = 'Logo ' + CONFIG.organizzazione; lg.hidden = false; }
   if (DEMO) {
     var b = $('progress-banner');
     b.textContent = 'Modalità demo: l\'iscrizione NON viene inviata né salvata.';
     b.hidden = false;
   }
+
+  /* ---------- riquadro prezzo ---------- */
+  function renderPrice(el) {
+    if (!CONFIG.prezzi || !CONFIG.prezzi.length) return;
+    el.textContent = '';
+    var h3 = document.createElement('h3'); h3.textContent = '💶 Quota di partecipazione'; el.appendChild(h3);
+    var ul = document.createElement('ul');
+    CONFIG.prezzi.forEach(function (r) {
+      var li = document.createElement('li');
+      var a = document.createElement('span'); a.textContent = r[0];
+      var b = document.createElement('strong'); b.textContent = r[1];
+      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+    });
+    el.appendChild(ul);
+    if (CONFIG.notaPagamento) { var p = document.createElement('p'); p.textContent = CONFIG.notaPagamento; el.appendChild(p); }
+    el.hidden = false;
+  }
+  renderPrice($('price-form'));
+  renderPrice($('price-success'));
 
   /* ---------- elenco paesi ---------- */
   (function fillCountries() {
@@ -480,7 +540,7 @@
 
   /* ---------- viste ---------- */
   function show(view) {
-    ['view-form', 'view-limit', 'view-success'].forEach(function (v) { $(v).hidden = (v !== view); });
+    ['view-form', 'view-review', 'view-limit', 'view-success'].forEach(function (v) { $(v).hidden = (v !== view); });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function limitMessage() {
@@ -508,9 +568,56 @@
     showErrors(errors);
     if (Object.keys(errors).length) return;
 
-    var btn = $('btn-submit');
+    pending = data;
+    renderReview(data);
+    $('review-error').hidden = true;
+    show('view-review');
+    $('view-review').focus({ preventScroll: true });
+  });
+
+  /* ---------- schermata di controllo ---------- */
+  var pending = null;
+  function renderReview(d) {
+    var body = $('review-body');
+    body.textContent = '';
+    function group(title, rows) {
+      var h = document.createElement('h3'); h.textContent = title; body.appendChild(h);
+      var dl = document.createElement('dl');
+      rows.forEach(function (r) {
+        var wrap = document.createElement('div'); wrap.className = 'r';
+        var dt = document.createElement('dt'); dt.textContent = r[0];
+        var dd = document.createElement('dd'); dd.textContent = r[1] || '-';
+        wrap.appendChild(dt); wrap.appendChild(dd); dl.appendChild(wrap);
+      });
+      body.appendChild(dl);
+    }
+    group('Il bambino', [
+      ['Nome e cognome', d.nome + ' ' + d.cognome],
+      ['Data di nascita', fmtDate(d.dataNascita)],
+      ['Luogo di nascita', d.luogoNascita]
+    ]);
+    group('Residenza', [
+      ['Indirizzo', d.indirizzo], ['Città', d.citta], ['Provincia', d.provincia], ['CAP', d.cap], ['Paese', d.paese]
+    ]);
+    group('Salute e allergie', [['Segnalazioni', d.salute || 'Nessuna segnalazione']]);
+    group('Genitore / tutore', [['Nome e cognome', d.genitore], ['Telefono', d.telefono]]);
+    group('Autorizzazioni', [
+      ['Foto e video', d.foto === 'Autorizzo' ? 'Autorizzo' : 'Non autorizzo'],
+      ['Autorizzazioni necessarie', 'Lette e accettate']
+    ]);
+  }
+  $('btn-edit').addEventListener('click', function () {
+    show('view-form');
+  });
+  $('btn-confirm').addEventListener('click', function () {
+    if (!pending) return;
+    if (getCount() >= CONFIG.maxIscrizioni) { show('view-limit'); $('limit-text').textContent = limitMessage(); return; }
+    var data = pending;
+    var btn = $('btn-confirm');
     btn.disabled = true;
+    $('btn-edit').disabled = true;
     btn.textContent = 'Invio in corso…';
+    $('review-error').hidden = true;
 
     var send;
     if (DEMO) {
@@ -530,10 +637,11 @@
 
     send.then(function (res) {
       lastReg = Object.assign({}, data, { id: res.id, inviatoIl: new Date() });
+      pending = null;
       setCount(getCount() + 1);
       renderSuccess();
     }).catch(function (err) {
-      var box = $('submit-error');
+      var box = $('review-error');
       box.textContent = 'Non siamo riusciti a inviare l\'iscrizione' +
         (err && err.message && err.message !== 'Errore' && err.message !== 'Failed to fetch' ? ' (' + err.message + ')' : '') +
         '. Controlla la connessione e riprova: i dati che hai inserito non sono andati persi.';
@@ -541,7 +649,8 @@
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }).then(function () {
       btn.disabled = false;
-      btn.textContent = 'Invia iscrizione';
+      $('btn-edit').disabled = false;
+      btn.textContent = 'Conferma e invia';
     });
   });
 
@@ -573,7 +682,7 @@
     var colors = ['#f5a623', '#1d4e89', '#1e8e5a', '#e74c3c', '#8e44ad', '#ffffff'];
     // ~1,8 s di lancio + ~1,2 s di caduta (ticks) = circa 3 secondi in tutto
     var end = Date.now() + 1800;
-    var base = { colors: colors, zIndex: 9999, disableForReducedMotion: true, ticks: 75 };
+    var base = { colors: colors, zIndex: 9999, ticks: 75 };
     window.confetti(Object.assign({ particleCount: 90, spread: 80, origin: { y: 0.6 } }, base));
     (function frame() {
       window.confetti(Object.assign({ particleCount: 4, angle: 60, spread: 60, origin: { x: 0, y: 0.7 } }, base));
@@ -607,7 +716,7 @@
       .replace(/[\u2018\u2019\u201B]/g, "'").replace(/[\u201C\u201D]/g, '"')
       .replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...');
     return Array.from(s).map(function (ch) {
-      if (ch.charCodeAt(0) <= 255) return ch;
+      if (ch.charCodeAt(0) <= 255 || ch === '€') return ch;
       var base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       return /^[\x00-\xFF]*$/.test(base) ? base : '?';
     }).join('');
@@ -631,7 +740,7 @@
       var ev = doc.splitTextToSize(latin1(CONFIG.descrizione), CW);
       doc.setFontSize(9.5);
       doc.text(ev.slice(0, 2), M, 31);
-      y = 52;
+      y = 50;
     }
     function ensure(h) {
       if (y + h > 280) { doc.addPage(); y = 20; }
@@ -661,25 +770,25 @@
     row('Nome e cognome', r.nome + ' ' + r.cognome);
     row('Data di nascita', fmtDate(r.dataNascita));
     row('Luogo di nascita', r.luogoNascita);
-    y += 4;
+    y += 2;
     section('Residenza');
     row('Indirizzo', r.indirizzo);
     row('Città', r.citta);
     row('Provincia', r.provincia || '-');
     row('CAP', r.cap);
     row('Paese', r.paese);
-    y += 4;
+    y += 2;
     section('Salute e allergie');
     row('Segnalazioni', r.salute || 'Nessuna segnalazione');
-    y += 4;
+    y += 2;
     section('Genitore / tutore');
     row('Nome e cognome', r.genitore);
     row('Telefono', r.telefono);
-    y += 4;
+    y += 2;
     section('Autorizzazioni');
     row('Foto e video', r.foto === 'Autorizzo' ? 'Autorizzato' : 'Non autorizzato');
-    row('Autorizzazioni necessarie', 'Confermate');
-    y += 6;
+    row('Autorizzazioni necessarie', 'Lette e accettate');
+    y += 3;
 
     ensure(30);
     doc.setFillColor(242, 246, 251); doc.roundedRect(M, y, CW, 20, 3, 3, 'F');
@@ -688,6 +797,28 @@
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(28, 39, 51);
     var when = r.inviatoIl.toLocaleString('it-IT', { dateStyle: 'long', timeStyle: 'short' });
     doc.text(latin1('Codice iscrizione: ' + r.id + '  -  Inviata il ' + when), M + 5, y + 15);
+    y += 24;
+
+    if (CONFIG.prezzi && CONFIG.prezzi.length) {
+      var boxH = 14 + CONFIG.prezzi.length * 6 + (CONFIG.notaPagamento ? 9 : 2);
+      ensure(boxH + 4);
+      doc.setFillColor(255, 248, 220); doc.setDrawColor(241, 211, 138); doc.setLineWidth(0.5);
+      doc.roundedRect(M, y, CW, boxH, 3, 3, 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(91, 67, 0);
+      doc.text(latin1('Quota di partecipazione'), M + 5, y + 8);
+      var yy = y + 14;
+      CONFIG.prezzi.forEach(function (pr) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+        doc.text(latin1(pr[0]), M + 5, yy);
+        doc.setFont('helvetica', 'bold');
+        doc.text(latin1(pr[1]), W - M - 5, yy, { align: 'right' });
+        yy += 6;
+      });
+      if (CONFIG.notaPagamento) {
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
+        doc.text(latin1(CONFIG.notaPagamento), M + 5, yy + 2);
+      }
+    }
 
     var pages = doc.getNumberOfPages();
     for (var i = 1; i <= pages; i++) {

@@ -87,7 +87,7 @@ export async function onRequestPost({ request, env }) {
     genitore: d.genitore,
     telefono: d.telefono,
     foto: d.foto,
-    autorizzazioniNecessarie: 'Confermate',
+    autorizzazioniNecessarie: 'Lette e accettate',
   };
 
   try {
