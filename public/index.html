@@ -733,22 +733,43 @@
     }).join('');
   }
 
+  // Precarico il logo come immagine per inserirlo nel PDF (se non si carica, il PDF esce senza logo)
+  var logoData = null;
+  (function () {
+    if (!CONFIG.logoUrl) return;
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0);
+        logoData = c.toDataURL('image/png');
+      } catch (e) { logoData = null; }
+    };
+    img.src = CONFIG.logoUrl;
+  })();
+
   function makePdf(r) {
     var lib = window.jspdf && window.jspdf.jsPDF;
     if (!lib) { alert('Non riesco a caricare lo strumento per creare il PDF. Controlla la connessione e riprova.'); return; }
-    var doc = new lib({ unit: 'mm', format: 'a4' });
+    var doc = new lib({ unit: 'mm', format: 'a4', compress: true });
     var W = 210, M = 18, CW = W - 2 * M;
     var y = 0;
 
     function header() {
       doc.setFillColor(18, 51, 92); doc.rect(0, 0, W, 38, 'F');
       doc.setFillColor(245, 166, 35); doc.rect(0, 38, W, 2.5, 'F');
+      if (logoData) {
+        var cx = W - M - 15, cy = 19;
+        doc.setFillColor(255, 255, 255); doc.circle(cx, cy, 15.5, 'F');
+        try { doc.addImage(logoData, 'PNG', cx - 14, cy - 14, 28, 28); } catch (e) {}
+      }
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
       doc.text(latin1('Riepilogo iscrizione'), M, 17);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
       doc.text(latin1(CONFIG.titolo + ' - ' + CONFIG.organizzazione), M, 25);
-      var ev = doc.splitTextToSize(latin1(CONFIG.descrizione), CW);
+      var ev = doc.splitTextToSize(latin1(CONFIG.descrizione), logoData ? CW - 36 : CW);
       doc.setFontSize(9.5);
       doc.text(ev.slice(0, 2), M, 31);
       y = 50;
