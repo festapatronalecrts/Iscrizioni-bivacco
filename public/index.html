@@ -311,6 +311,14 @@
     </div>
   </section>
 
+  <!-- ISCRIZIONI CHIUSE -->
+  <section id="view-closed" hidden>
+    <div class="card success">
+      <h2>Le iscrizioni sono chiuse!</h2>
+      <p class="who" id="closed-text"></p>
+    </div>
+  </section>
+
   <!-- LIMITE RAGGIUNTO -->
   <section id="view-limit" hidden>
     <div class="card success">
@@ -356,6 +364,9 @@
     logoUrl: 'logo.png',         // file nella cartella public
     prezzi: [['Singolo', '€25'], ['Due fratelli', '€45'], ['Tre fratelli', '€65']],
     notaPagamento: 'Da pagare agli educatori in contanti',
+    iscrizioniAperte: true,      // metti false per CHIUDERE le iscrizioni
+    chiudiDopo: '',              // opzionale: chiusura automatica dopo questa data, es. '2026-11-08' (vuoto = nessuna)
+    messaggioChiusura: 'Grazie per l\'interesse! Per informazioni contatta gli educatori.',
     maxIscrizioni: 3,            // numero massimo di iscrizioni per dispositivo
     testoConsenso: 'Inviando questo modulo si autorizza il conferimento dei dati personali, visibili agli educatori e finalizzati per il periodo del bivacco. Dopo tale data saranno resi illeggibili. Inoltre dichiaro che quanto inserito nel presente modulo corrisponde al vero e sollevo l\'Associazione dalle responsabilità derivanti da problematiche di salute conosciute, ma non dichiarate nel presente modulo o nella scheda sanitaria.',
     contatti: ''                 // es. 'Per info: educatori@esempio.it'
@@ -540,7 +551,7 @@
 
   /* ---------- viste ---------- */
   function show(view) {
-    ['view-form', 'view-review', 'view-limit', 'view-success'].forEach(function (v) { $(v).hidden = (v !== view); });
+    ['view-form', 'view-review', 'view-closed', 'view-limit', 'view-success'].forEach(function (v) { $(v).hidden = (v !== view); });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function limitMessage() {
@@ -834,7 +845,21 @@
   $('btn-pdf').addEventListener('click', function () { if (lastReg) makePdf(lastReg); });
 
   /* ---------- avvio ---------- */
-  if (getCount() >= CONFIG.maxIscrizioni) {
+  function isClosed() {
+    if (params.get('chiuso') === '1') return true;           // anteprima del messaggio di chiusura
+    if (CONFIG.iscrizioniAperte === false) return true;
+    if (CONFIG.chiudiDopo) {
+      var t = new Date();
+      var oggi = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+      if (oggi > CONFIG.chiudiDopo) return true;
+    }
+    return false;
+  }
+  if (isClosed()) {
+    $('closed-text').textContent = CONFIG.messaggioChiusura;
+    show('view-closed');
+    window.scrollTo(0, 0);
+  } else if (getCount() >= CONFIG.maxIscrizioni) {
     $('limit-text').textContent = limitMessage();
     show('view-limit');
     window.scrollTo(0, 0);
