@@ -146,6 +146,25 @@
   .actions { display: grid; gap: 12px; max-width: 380px; margin: 0 auto; }
   .small-note { color: var(--muted); font-size: .88rem; margin: 16px auto 0; max-width: 420px; }
   footer { text-align: center; color: var(--muted); font-size: .82rem; padding: 0 16px 30px; }
+  footer p { margin: 0 0 6px; }
+  .linkbtn { font: inherit; font-size: .9rem; background: none; border: 0; padding: 6px 4px; color: var(--blue); text-decoration: underline; cursor: pointer; }
+  .linkbtn:focus-visible { outline: 3px solid rgba(29, 78, 137, .35); border-radius: 6px; }
+  body:has(dialog[open]) { overflow: hidden; }
+  dialog#privacy { border: 0; padding: 0; border-radius: var(--radius); width: min(680px, calc(100vw - 24px)); max-height: min(86vh, 800px); color: var(--text); background: var(--card); box-shadow: 0 20px 60px rgba(0, 0, 0, .35); }
+  dialog#privacy::backdrop { background: rgba(18, 51, 92, .55); }
+  dialog#privacy[open] { display: flex; flex-direction: column; }
+  .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+  .dlg-head h2 { margin: 0; font-size: 1.1rem; color: var(--blue-dark); }
+  .dlg-x { font: inherit; font-size: 1.5rem; line-height: 1; background: none; border: 0; cursor: pointer; color: var(--muted); padding: 4px 10px; border-radius: 8px; }
+  .dlg-x:focus-visible, .dlg-close:focus-visible { outline: 3px solid rgba(245, 166, 35, .6); }
+  .dlg-body { padding: 6px 20px 8px; overflow-y: auto; font-size: .95rem; }
+  .dlg-body h3 { margin: 18px 0 6px; font-size: 1rem; color: var(--blue); }
+  .dlg-body p { margin: 0 0 10px; }
+  .dlg-body ul { margin: 0 0 10px; padding-left: 20px; }
+  .dlg-body li { margin-bottom: 5px; }
+  .dlg-body a { color: var(--blue); }
+  .dlg-foot { padding: 12px 18px 16px; border-top: 1px solid var(--line); text-align: right; }
+  .dlg-foot .btn { padding: 10px 24px; }
   @media (prefers-reduced-motion: reduce) { .check { animation: none; } .btn { transition: none; } }
 </style>
 </head>
@@ -348,7 +367,84 @@
   </section>
 </main>
 
-<footer id="footer"></footer>
+<footer>
+  <p id="footer-contact"></p>
+  <button type="button" class="linkbtn" id="open-privacy">Informativa privacy</button>
+</footer>
+
+<dialog id="privacy" aria-labelledby="privacy-title">
+  <div class="dlg-head">
+    <h2 id="privacy-title">Informativa privacy</h2>
+    <button type="button" class="dlg-x" id="privacy-x" aria-label="Chiudi">&times;</button>
+  </div>
+  <div class="dlg-body" id="privacy-body" tabindex="0">
+    <h3>Titolare del trattamento</h3>
+    <p>Il titolare dei dati è l’Azione Cattolica Genova Certosa, con sede presso la Parrocchia San Bartolomeo della Certosa. Per qualsiasi domanda sui dati puoi scrivere a <a href="mailto:certosa.acr@gmail.com">certosa.acr@gmail.com</a>.</p>
+
+    <h3>Quali dati raccogliamo</h3>
+    <p>Compilando il modulo di iscrizione ci comunichi:</p>
+    <ul>
+      <li><strong>Dati del bambino:</strong> nome, cognome, data e luogo di nascita, indirizzo di residenza (via, città, provincia, CAP, paese).</li>
+      <li><strong>Salute e allergie:</strong> le informazioni che scegli di indicare.</li>
+      <li><strong>Foto e video:</strong> se autorizzi o no i servizi fotografici e video.</li>
+      <li><strong>Dati del genitore o tutore:</strong> nome e cognome, numero di telefono.</li>
+      <li><strong>Dati tecnici:</strong> un codice di iscrizione generato dal sito, e la data e l'ora di invio.</li>
+    </ul>
+    <p>Il sito non usa cookie di profilazione né strumenti di analisi. Nel browser salva solo un contatore tecnico, che serve a contare quante iscrizioni sono state inviate da quel dispositivo. Come ogni sito, il fornitore tecnico può registrare dati di connessione, come l'indirizzo IP, per far funzionare e proteggere il servizio.</p>
+
+    <h3>Perché li raccogliamo e su quale base</h3>
+    <p>Usiamo i dati solo per organizzare il bivacco: gestire l'iscrizione, contattare i genitori in caso di necessità e garantire la sicurezza dei bambini durante l'attività.</p>
+    <p>La base di legge è la richiesta di iscrizione presentata dal genitore o dal tutore. Per i dati sulla salute e per foto e video la base è il consenso, che viene dato inviando il modulo e con la scelta sulle foto e i video.</p>
+
+    <h3>Dati sulla salute</h3>
+    <p>Le informazioni su salute e allergie sono dati particolari, che la legge protegge con più attenzione. Indicarle è facoltativo. Le usiamo solo per tutelare la salute del bambino durante il bivacco e le vedono solo gli educatori. Le comunichiamo ad altri solo in caso di emergenza, per esempio ai soccorsi o a un medico.</p>
+    <p>Se non ci comunichi un problema di salute o un'allergia, gli educatori non possono tenerne conto. Come scritto nel modulo, l'associazione non risponde dei problemi noti ma non dichiarati nel modulo o nella scheda sanitaria.</p>
+
+    <h3>Foto e video</h3>
+    <p>Le attività possono essere fotografate o riprese per un uso ricreativo. Nel modulo scegli se autorizzare o no questi servizi. La tua scelta viene registrata insieme all'iscrizione e gli educatori ne tengono conto. Le immagini potranno essere poi condivise ai genitori e usate in eventuali video-ricordo dell’Associazione parrocchiale (al di fuori di essa, non vengono condivise).</p>
+
+    <h3>Chi può vedere i dati e dove sono conservati</h3>
+    <p>I dati sono visibili solo agli educatori dell'associazione incaricati dell'organizzazione del bivacco. Non li vendiamo e non li cediamo a terzi per scopi commerciali.</p>
+    <p>Per far funzionare le iscrizioni ci appoggiamo a due servizi tecnici:</p>
+    <ul>
+      <li><strong>Google:</strong> i dati sono salvati in un Foglio Google dell'associazione.</li>
+      <li><strong>Cloudflare:</strong> ospita il sito e fa passare l'iscrizione verso il Foglio, ma non la conserva.</li>
+    </ul>
+    <p>Il codice del sito è su GitHub, che non riceve i dati delle iscrizioni.</p>
+    <p>Questi fornitori possono trattare i dati anche in Paesi fuori dall'Unione Europea, con le garanzie previste dalla normativa, per esempio le clausole contrattuali standard.</p>
+
+    <h3>Per quanto tempo li conserviamo</h3>
+    <p>I dati restano nel Foglio fino alla fine del bivacco. Successivamente saranno conservati esclusivamente per un periodo di 30 giorni dalla conclusione del bivacco al fine di gestire eventuali segnalazioni o problematiche di natura sanitaria correlate all'evento (ad esempio, l'insorgenza di malesseri o disturbi post-attività). Decorso tale termine, tutti i dati saranno definitivamente cancellati o distrutti. Il PDF di riepilogo che scarichi dopo l'iscrizione resta solo sul tuo dispositivo.</p>
+
+    <h3>Come proteggiamo i dati</h3>
+    <ul>
+      <li><strong>Dati cifrati in viaggio.</strong> Il sito, Cloudflare e Google usano HTTPS, quindi i dati inviati dai genitori viaggiano cifrati.</li>
+      <li><strong>Meno soggetti coinvolti.</strong> I dati finiscono solo nel Foglio Google dell'associazione. Cloudflare li fa solo passare e non li conserva, e non c'è un'azienda di moduli che ne tiene una copia.</li>
+      <li><strong>Accesso deciso dall'associazione.</strong> Vede i dati solo chi ha accesso al Foglio, quindi gli educatori scelti dall'associazione.</li>
+      <li><strong>Controlli sul server.</strong> Il server verifica i dati, e solo il nostro sito può scrivere nel Foglio grazie a una chiave segreta.</li>
+      <li><strong>Cancellazione a fine evento,</strong> come indicato nel testo delle autorizzazioni.</li>
+      <li><strong>Protezione dagli invii automatici.</strong> Il sito ha un controllo semplice contro i bot.</li>
+      <li><strong>Verifica in due passaggi.</strong> L'account che gestisce il Foglio la ha attiva.</li>
+    </ul>
+    <p>Nessun sistema è sicuro al cento per cento. In caso di violazione dei dati, l'associazione avvisa le persone interessate e il Garante nei casi previsti dalla legge.</p>
+
+    <h3>I diritti di genitori e tutori</h3>
+    <p>In ogni momento puoi chiederci di:</p>
+    <ul>
+      <li>vedere i dati che abbiamo raccolto;</li>
+      <li>correggerli se sono sbagliati;</li>
+      <li>cancellarli o limitarne l'uso;</li>
+      <li>opporti al loro trattamento;</li>
+      <li>ricevere una copia dei dati, quando la legge lo prevede.</li>
+    </ul>
+    <p>Puoi anche revocare il consenso, per esempio quello su foto e video, quando vuoi. La revoca non cambia ciò che è stato fatto prima. Per esercitare questi diritti scrivi a <a href="mailto:certosa.acr@gmail.com">certosa.acr@gmail.com</a>.</p>
+
+    <h3>Contatti e reclamo al Garante</h3>
+    <p>Per domande sui dati scrivi a <a href="mailto:certosa.acr@gmail.com">certosa.acr@gmail.com</a>. Se ritieni che i dati non siano trattati correttamente, puoi presentare reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">www.garanteprivacy.it</a>).</p>
+    <p><em>Ultimo aggiornamento: 16 dicembre 2026.</em></p>
+  </div>
+  <div class="dlg-foot"><button type="button" class="btn blue dlg-close" id="privacy-close">Chiudi</button></div>
+</dialog>
 
 <script src="vendor/confetti.browser.js" defer></script>
 <script src="vendor/jspdf.umd.min.js" defer></script>
@@ -360,7 +456,7 @@
   var CONFIG = {
     organizzazione: 'Azione Cattolica Genova Certosa · ACR',
     titolo: 'Iscrizione bivacco',
-    descrizione: 'Il bivacco si svolgerà a Pratolungo di Gavi, presso la Parrocchia di Nostra Signora della Neve, il 17-18 aprile 2027',
+    descrizione: 'Il bivacco si svolgerà a Monteleco, alla "Repubblica dei Ragazzi", il 14-15 novembre 2026',
     logoUrl: 'logo.png',         // file nella cartella public
     prezzi: [['Singolo', '€25'], ['Due fratelli', '€45'], ['Tre fratelli', '€65']],
     notaPagamento: 'Da pagare agli educatori in contanti',
@@ -400,7 +496,7 @@
   $('descrizione').textContent = CONFIG.descrizione;
   $('consensoTesto').textContent = CONFIG.testoConsenso;
   document.title = CONFIG.titolo + ' - ' + CONFIG.organizzazione;
-  if (CONFIG.contatti) { $('footer').textContent = CONFIG.contatti; }
+  if (CONFIG.contatti) { $('footer-contact').textContent = CONFIG.contatti; }
   if (CONFIG.logoUrl) { var lg = $('logo'); lg.src = CONFIG.logoUrl; lg.alt = 'Logo ' + CONFIG.organizzazione; lg.hidden = false; }
   if (DEMO) {
     var b = $('progress-banner');
@@ -864,6 +960,23 @@
     doc.save('Iscrizione_bivacco_' + safe + '.pdf');
   }
   $('btn-pdf').addEventListener('click', function () { if (lastReg) makePdf(lastReg); });
+
+  /* ---------- informativa privacy (pop-up) ---------- */
+  (function () {
+    var dlg = $('privacy'), opener = $('open-privacy');
+    function openDlg() {
+      if (typeof dlg.showModal === 'function') { dlg.showModal(); } else { dlg.setAttribute('open', ''); }
+      $('privacy-body').scrollTop = 0;
+    }
+    function closeDlg() {
+      if (typeof dlg.close === 'function') { dlg.close(); } else { dlg.removeAttribute('open'); }
+      try { opener.focus(); } catch (e) {}
+    }
+    opener.addEventListener('click', openDlg);
+    $('privacy-x').addEventListener('click', closeDlg);
+    $('privacy-close').addEventListener('click', closeDlg);
+    dlg.addEventListener('click', function (ev) { if (ev.target === dlg) closeDlg(); });  // clic sullo sfondo
+  })();
 
   /* ---------- avvio ---------- */
   function isClosed() {
